@@ -1,0 +1,199 @@
+(function () {
+  var RP = CONFIG.RATE;
+  var members = CONFIG.MEMBERS;
+  var BINTANG = 0;
+
+  function $(i) { return document.getElementById(i); }
+  function rp(n) { return 'Rp' + n.toLocaleString('id-ID'); }
+  function pct(a, b) { return b ? Math.round(a / b * 100) : 0; }
+  function open_(id) { $(id).classList.add('on'); }
+  function closeAll() { document.querySelectorAll('.ov').forEach(function (o) { o.classList.remove('on'); }); }
+
+  /* ---------- info member ---------- */
+  $('iJoin').textContent = fmt(CONFIG.JOIN);
+  $('tSince').textContent = fmt(CONFIG.CAPTAIN_SINCE);
+
+  /* ---------- ringkasan (ganti sesuai tab) ---------- */
+  var totalAktif = MONTHS.reduce(function (s, m) { return s + m.ira + m.stl; }, 0);
+  var totalReg = MONTHS.reduce(function (s, m) { return s + m.reg; }, 0);
+
+  function renderSummary(p) {
+    var el = $('summary');
+    if (p === 'p1') {
+      var aktif = CUSTOMERS.length, target = CONFIG.TARGET, pc = pct(aktif, target);
+      el.className = 'stats';
+      el.innerHTML =
+        '<div class="stat hl"><small>Pelanggan Aktif</small><div class="v">' + aktif + ' <span>orang</span></div></div>' +
+        '<div class="stat"><small>Target</small><div class="v">' + target + ' <span>orang</span></div></div>' +
+        '<div class="stat"><small>Pencapaian</small><div class="v">' + pc + '%</div><div class="bar"><i style="width:' + Math.min(pc, 100) + '%"></i></div></div>' +
+        '<div class="stat"><small>Sisa Target</small><div class="v">' + Math.max(target - aktif, 0) + ' <span>orang</span></div></div>';
+    } else {
+      el.className = 'stats c2';
+      el.innerHTML =
+        '<div class="stat"><small>Total Pelanggan Registrasi</small><div class="v">' + totalReg + ' <span>orang</span></div></div>' +
+        '<div class="stat hl"><small>Total Pelanggan Aktif</small><div class="v">' + totalAktif + ' <span>orang</span></div></div>';
+    }
+  }
+
+  /* ---------- popup detail ---------- */
+  function detail(title, sub, withKom, list) {
+    $('dTitle').textContent = title;
+    $('dSub').textContent = sub;
+    $('dHead').innerHTML = '<tr><th>Pelanggan</th><th>ID</th><th>Brand</th><th>Tgl Daftar</th><th>Tgl Aktivasi</th>' + (withKom ? '<th>Komisi</th>' : '') + '</tr>';
+    $('dBody').innerHTML = list.map(function (c) {
+      return '<tr><td>' + c.n + '</td><td>' + c.id + '</td><td>' + c.b + '</td><td>' + fmt(c.d) + '</td><td>' + fmt(c.a) + '</td>' + (withKom ? '<td><b>' + rp(RP) + '</b></td>' : '') + '</tr>';
+    }).join('') || '<tr><td colspan="6" class="empty">Belum ada pelanggan.</td></tr>';
+    open_('ovDetail');
+  }
+
+  /* ---------- tim saya ---------- */
+  var sb = { ok: ['b-ok', 'Aktif'], no: ['b-no', 'Tidak aktif'], pend: ['b-pend', 'Menunggu login'] };
+  function renderTim() {
+    var tot = 0;
+    $('timBody').innerHTML = TIM.map(function (m) {
+      var n = m.ira + m.stl; tot += n;
+      return '<tr><td><div class="mem"><div class="av">' + m.i + '</div>' + m.n + '</div></td><td>' + m.hp + '</td><td>' + m.kr + '</td><td><span class="badge ' + sb[m.st][0] + '">' + sb[m.st][1] + '</span></td><td>' + m.ira + '</td><td>' + m.stl + '</td><td><b>' + n + '</b></td></tr>';
+    }).join('');
+    $('tAkt').textContent = tot;
+  }
+
+  /* ---------- misi bulan pertama ---------- */
+  var pos = 0;
+  $('miles').innerHTML = MISI.map(function (m, idx) {
+    var list = CUSTOMERS.slice(pos, pos + m.t); pos += m.t;
+    m.list = list;
+    var done = list.length, pc = pct(done, m.t);
+    var st = done >= m.t ? ['b-ok', 'Tercapai'] : done > 0 ? ['b-run', 'Berjalan'] : ['b-no', 'Belum dimulai'];
+    return '<div class="mile" data-m="' + idx + '"><div class="mile-h"><h4><small>' + m.k + '</small>' + m.nm + '</h4><span class="badge ' + st[0] + '">' + st[1] + '</span></div>' +
+      '<p>' + m.ds + ' · Batas ' + m.bt + '</p>' +
+      '<div class="nums"><span>' + done + ' / ' + m.t + ' pelanggan</span><span>' + pc + '%</span></div>' +
+      '<div class="bar' + (done >= m.t ? ' ok' : '') + '"><i style="width:' + pc + '%"></i></div>' +
+      '<span class="go">Lihat pelanggan ›</span></div>';
+  }).join('');
+  document.querySelectorAll('.mile').forEach(function (el) {
+    el.addEventListener('click', function () {
+      var m = MISI[el.dataset.m];
+      detail(m.k + ' · ' + m.nm, m.list.length + ' dari ' + m.t + ' pelanggan aktif', false, m.list);
+    });
+  });
+
+  /* ---------- komisi: periode per 3 hari, transfer di hari ke-4 ---------- */
+  var periods = [];
+  (function () {
+    var map = {};
+    CUSTOMERS.forEach(function (c) {
+      var b = Math.floor(daysBetween(CONFIG.START, c.a) / CONFIG.PERIOD_DAYS);
+      if (!map[b]) {
+        var s = addDays(CONFIG.START, b * CONFIG.PERIOD_DAYS);
+        map[b] = { s: s, e: addDays(s, CONFIG.PERIOD_DAYS - 1), tf: addDays(s, CONFIG.TRANSFER_DAY - 1), list: [] };
+        periods.push(map[b]);
+      }
+      map[b].list.push(c);
+    });
+  })();
+  $('komBody').innerHTML = periods.map(function (p, idx) {
+    return '<tr class="click" data-r="' + idx + '"><td><b>' + fmtRange(p.s, p.e) + '</b></td><td>Komisi pelanggan aktif</td><td>' + p.list.length + ' pelanggan</td><td><b>' + rp(p.list.length * RP) + '</b></td><td>' + fmt(p.tf) + '</td></tr>';
+  }).join('');
+  document.querySelectorAll('#komBody tr').forEach(function (tr) {
+    tr.addEventListener('click', function () {
+      var p = periods[tr.dataset.r];
+      detail('Komisi pelanggan aktif · ' + fmtRange(p.s, p.e), 'Estimasi transfer: ' + fmt(p.tf) + ' · Total ' + rp(p.list.length * RP), true, p.list);
+    });
+  });
+
+  /* ---------- pelanggan menunggu aktivasi ---------- */
+  $('pend').textContent = '⏳ ' + PENDING.length + ' pelanggan menunggu aktivasi ›';
+  $('pend').addEventListener('click', function () {
+    $('dTitle').textContent = 'Menunggu Aktivasi';
+    $('dSub').textContent = 'Belum dihitung sebagai pelanggan aktif. Komisi diberikan setelah pelanggan aktif.';
+    $('dHead').innerHTML = '<tr><th>Pelanggan</th><th>ID</th><th>Brand</th><th>Tgl Daftar</th><th>Tgl Aktivasi</th><th>Keterangan</th></tr>';
+    $('dBody').innerHTML = PENDING.map(function (c) {
+      return '<tr><td>' + c.n + '</td><td>' + c.id + '</td><td>' + c.b + '</td><td>' + fmt(c.d) + '</td><td>–</td><td><span class="badge b-run">' + c.why + '</span></td></tr>';
+    }).join('');
+    open_('ovDetail');
+  });
+
+  /* ---------- grafik akuisisi per bulan + bintang ---------- */
+  var bulanBintang = MONTHS.map(function (m) { return m.ira + m.stl >= CONFIG.STAR_MIN; });
+  BINTANG = Math.min(3, bulanBintang.filter(Boolean).length);
+  var CI = '#E11D26', CS = '#F5A3A6';
+
+  function renderAkq(f) {
+    var rows = MONTHS.map(function (m) { return { i: f === 'Starlite' ? 0 : m.ira, s: f === 'IRA' ? 0 : m.stl }; });
+    var max = Math.max.apply(null, rows.map(function (r) { return r.i + r.s; })) || 1;
+    $('bars').innerHTML = rows.map(function (r, x) {
+      var st = addDays(CONFIG.JOIN, x * 30);
+      return '<div class="col"><b>' + (r.i + r.s) + (f === 'Semua' && bulanBintang[x] ? ' <em>★</em>' : '') + '</b>' +
+        '<div class="stk"><i style="height:' + Math.round(r.s / max * 140) + 'px;background:' + CS + '"></i><i style="height:' + Math.round(r.i / max * 140) + 'px;background:' + CI + '"></i></div>' +
+        '<span>Bulan ' + (x + 1) + '</span><span class="sub">' + fmtShort(st) + '</span></div>';
+    }).join('');
+    $('legend').innerHTML = (f !== 'Starlite' ? '<span style="--c:' + CI + '">IRA</span>' : '') + (f !== 'IRA' ? '<span style="--c:' + CS + '">Starlite</span>' : '');
+  }
+  document.querySelectorAll('.pill').forEach(function (b) {
+    b.addEventListener('click', function () {
+      document.querySelectorAll('.pill').forEach(function (x) { x.classList.remove('on'); });
+      b.classList.add('on'); renderAkq(b.dataset.f);
+    });
+  });
+
+  /* ---------- bintang & daftar member ---------- */
+  function renderBintang() {
+    var s = ''; for (var i = 1; i <= 3; i++) s += '<span class="' + (i <= BINTANG ? 'on' : '') + '">★</span>';
+    $('stars').innerHTML = s;
+    $('starTxt').textContent = BINTANG >= 3 ? 'Selamat! Kamu sudah dapat 3 bintang dan bisa mendaftarkan member.' : BINTANG + ' dari 3 bintang. Kumpulkan 3 bintang untuk mendaftarkan member.';
+    $('memTxt').textContent = 'Member terdaftar: ' + members + ' (minimal ' + CONFIG.MIN_MEMBERS + ', maksimal ' + CONFIG.MAX_MEMBERS + ')';
+    $('memBar').style.width = pct(members, CONFIG.MAX_MEMBERS) + '%';
+    $('btnDaftar').disabled = BINTANG < 3 || members >= CONFIG.MAX_MEMBERS;
+    $('tAng').innerHTML = members + ' <span>/ ' + CONFIG.MAX_MEMBERS + '</span>';
+  }
+
+  function normHp(s) { return String(s).replace(/[^\d+]/g, '').replace(/^\+?62/, '0'); }
+  function showErr(id, msg) { var e = $(id); e.textContent = msg; e.style.display = msg ? 'block' : 'none'; }
+
+  $('btnDaftar').addEventListener('click', function (e) {
+    e.stopPropagation();
+    $('hp').value = ''; $('kr').value = '';
+    showErr('hpErr', ''); showErr('krErr', '');
+    open_('ovDaftar');
+  });
+
+  function submitMember() {
+    var hp = normHp($('hp').value);
+    var kr = $('kr').value.trim().toUpperCase();
+    var ok = true;
+
+    showErr('hpErr', ''); showErr('krErr', '');
+    if (!/^08\d{7,11}$/.test(hp)) { showErr('hpErr', 'Nomor HP belum benar.'); ok = false; }
+    else if (TIM.some(function (m) { return normHp(m.hp) === hp; })) { showErr('hpErr', 'Nomor HP ini sudah terdaftar di tim.'); ok = false; }
+
+    if (!/^[A-Z0-9]{4,12}$/.test(kr)) { showErr('krErr', 'Kode referral 4–12 karakter, huruf/angka saja.'); ok = false; }
+    else if (kr === 'ADEL26' || TIM.some(function (m) { return m.kr === kr; })) { showErr('krErr', 'Kode referral ini sudah dipakai.'); ok = false; }
+
+    if (!ok) return;
+    TIM.push({ n: 'Belum melengkapi data', i: '?', hp: hp, kr: kr, st: 'pend', ira: 0, stl: 0 });
+    renderTim();
+    members++; renderBintang(); closeAll();
+  }
+  $('hpOk').addEventListener('click', submitMember);
+  ['hp', 'kr'].forEach(function (id) {
+    $(id).addEventListener('keydown', function (e) { if (e.key === 'Enter') submitMember(); });
+  });
+
+  /* ---------- tab & popup ---------- */
+  document.querySelectorAll('.tab').forEach(function (t) {
+    t.addEventListener('click', function () {
+      document.querySelectorAll('.tab').forEach(function (x) { x.classList.remove('on'); });
+      document.querySelectorAll('.panel').forEach(function (x) { x.classList.remove('on'); });
+      t.classList.add('on'); $(t.dataset.p).classList.add('on');
+      renderSummary(t.dataset.p);
+    });
+  });
+  document.querySelectorAll('[data-close]').forEach(function (b) { b.addEventListener('click', closeAll); });
+  document.querySelectorAll('.ov').forEach(function (o) { o.addEventListener('click', function (e) { if (e.target === o) closeAll(); }); });
+
+  /* ---------- init ---------- */
+  renderSummary('p1');
+  renderTim();
+  renderAkq('Semua');
+  renderBintang();
+})();
