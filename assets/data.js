@@ -4,14 +4,15 @@
    ===================================================== */
 
 var CONFIG = {
-  RATE: 50000,                        // komisi per pelanggan aktif (satu-satunya komisi)
+  RATE: 50000,                        // komisi pribadi per pelanggan aktif
+  CAPTAIN_RATE: 10000,                // komisi Captain per pelanggan aktif anggota
+  BONUS_TETANGGA: 50000,              // bonus saat Misi Tetangga (D8–D14) tercapai
   JOIN: new Date(2026, 11, 23),       // tanggal bergabung member
   START: new Date(2026, 11, 24),      // tanggal aktivasi pertama (awal data dummy)
   PERIOD_DAYS: 3,                     // 1 periode pencairan = 3 hari
   TRANSFER_DAY: 4,                    // estimasi transfer di hari ke-4 dari awal periode
   TARGET: 12,                         // target pelanggan aktif bulan pertama
   STAR_MIN: 12,                       // 1 bintang = min. 12 pelanggan aktif sebulan
-  MEMBERS: 12,                        // jumlah member terdaftar saat ini
   MIN_MEMBERS: 10,
   MAX_MEMBERS: 20,
   CAPTAIN_SINCE: new Date(2027, 2, 23)
@@ -59,23 +60,27 @@ var MONTHS = [
   { ira: 8, stl: 5, reg: 15 }
 ];
 
-/* Pelanggan yang sudah registrasi tapi belum aktif */
-var PENDING = [
-  { n: 'Yani S.', id: 'IRA-1070', b: 'IRA',      d: new Date(2027, 2, 19), why: 'Instalasi terlambat' },
-  { n: 'Dika F.', id: 'STL-2018', b: 'Starlite', d: new Date(2027, 2, 20), why: 'Menunggu jadwal instalasi' }
-];
-
-/* Tim (khusus captain) */
+/* Tim (khusus captain) - 12 anggota.
+   per = jumlah pelanggan aktif anggota di tiap periode 3 hari (periode 1, 2, 3, 4) */
 var TIM = [
-  { n: 'Andi',  i: 'AN', hp: '0812-3456-7801', kr: 'ANDI26',  st: 'ok', ira: 6, stl: 2 },
-  { n: 'Sinta', i: 'SI', hp: '0813-2200-4412', kr: 'SINTA26', st: 'ok', ira: 4, stl: 3 },
-  { n: 'Budi',  i: 'BU', hp: '0857-9001-3320', kr: 'BUDI26',  st: 'no', ira: 0, stl: 0 }
+  { n: 'Andi',   i: 'AN', hp: '0812-3456-7801', kr: 'ANDI26',   st: 'ok',   ira: 6, stl: 2, per: [3, 2, 2, 1] },
+  { n: 'Sinta',  i: 'SI', hp: '0813-2200-4412', kr: 'SINTA26',  st: 'ok',   ira: 4, stl: 3, per: [2, 2, 1, 2] },
+  { n: 'Budi',   i: 'BU', hp: '0857-9001-3320', kr: 'BUDI26',   st: 'no',   ira: 0, stl: 0, per: [0, 0, 0, 0] },
+  { n: 'Rina',   i: 'RI', hp: '0821-5567-1190', kr: 'RINA26',   st: 'ok',   ira: 3, stl: 1, per: [1, 1, 1, 1] },
+  { n: 'Dimas',  i: 'DI', hp: '0852-7788-3014', kr: 'DIMAS26',  st: 'ok',   ira: 2, stl: 2, per: [2, 0, 1, 1] },
+  { n: 'Wulan',  i: 'WU', hp: '0878-4123-9087', kr: 'WULAN26',  st: 'ok',   ira: 5, stl: 0, per: [1, 2, 1, 1] },
+  { n: 'Fajar',  i: 'FA', hp: '0819-6601-2245', kr: 'FAJAR26',  st: 'ok',   ira: 1, stl: 2, per: [0, 1, 1, 1] },
+  { n: 'Putri',  i: 'PU', hp: '0856-3390-7712', kr: 'PUTRI26',  st: 'ok',   ira: 4, stl: 1, per: [2, 1, 1, 1] },
+  { n: 'Rizal',  i: 'RZ', hp: '0838-2001-5568', kr: 'RIZAL26',  st: 'no',   ira: 0, stl: 0, per: [0, 0, 0, 0] },
+  { n: 'Yoga',   i: 'YO', hp: '0813-9932-4467', kr: 'YOGA26',   st: 'ok',   ira: 2, stl: 1, per: [1, 0, 1, 1] },
+  { n: 'Tari',   i: 'TA', hp: '0896-1145-8830', kr: 'TARI26',   st: 'ok',   ira: 3, stl: 0, per: [1, 1, 0, 1] },
+  { n: 'Hendra', i: 'HE', hp: '0822-7054-6619', kr: 'HENDRA26', st: 'pend', ira: 0, stl: 0, per: [0, 0, 0, 0] }
 ];
 
 /* Misi bulan pertama */
 var MISI = [
   { k: 'D5',    nm: 'Penjualan Pertama dalam 5 Hari', ds: '2 pelanggan aktif.', t: 2, bt: 'hari ke-5' },
   { k: 'D6–D7', nm: 'Milestone',                      ds: '2 pelanggan aktif.', t: 2, bt: 'hari ke-7' },
-  { k: 'D8–D14', nm: 'Misi Tetangga',                 ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-14' },
+  { k: 'D8–D14', nm: 'Misi Tetangga',                 ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-14', rw: 'bonus' },
   { k: 'D15–D30', nm: 'Misi Bintang',                 ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-30' }
 ];
