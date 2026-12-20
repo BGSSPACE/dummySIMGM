@@ -74,7 +74,7 @@ var TIM = [
   { n: 'Rizal',  i: 'RZ', hp: '0838-2001-5568', kr: 'RIZAL26',  st: 'no',   ira: 0, stl: 0, per: [0, 0, 0, 0] },
   { n: 'Yoga',   i: 'YO', hp: '0813-9932-4467', kr: 'YOGA26',   st: 'ok',   ira: 2, stl: 1, per: [1, 0, 1, 1] },
   { n: 'Tari',   i: 'TA', hp: '0896-1145-8830', kr: 'TARI26',   st: 'ok',   ira: 3, stl: 0, per: [1, 1, 0, 1] },
-  { n: 'Hendra', i: 'HE', hp: '0822-7054-6619', kr: 'HENDRA26', st: 'pend', ira: 0, stl: 0, per: [0, 0, 0, 0] }
+  { n: 'Hendra', i: 'HE', hp: '0822-7054-6619', kr: 'HENDRA26', st: 'no',   ira: 0, stl: 0, per: [0, 0, 0, 0] }
 ];
 
 /* Misi bulan pertama */
