@@ -43,7 +43,6 @@
 
     <!-- Ringkasan: isinya ganti sesuai tab Bulan Pertama / Bulan Berikutnya -->
     <div class="stats" id="summary"></div>
-    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px"><span class="hint" style="margin:0">Komisi diberikan jika status pelanggan sudah aktif.</span><button class="pend" id="pend"></button></div>
 
     <div style="margin-top:24px">
       <div class="tabs">
@@ -80,7 +79,6 @@
     <!-- Komisi -->
     <div style="margin-top:24px">
       <div class="sec-t">Jadwal & Detail Pencairan</div>
-      <p class="hint" style="margin-top:4px">Komisi Rp50.000 per pelanggan aktif. Periode pencairan per 3 hari mengikuti tanggal aktivasi pelanggan, transfer diestimasi di hari ke-4. Klik baris untuk lihat pelanggannya.</p>
       <div class="tbl-wrap">
         <table style="min-width:780px">
           <thead><tr><th>Periode Aktivasi</th><th>Jenis Komisi</th><th>Pelanggan Aktif</th><th>Besaran Komisi</th><th>Estimasi Tgl Transfer</th></tr></thead>
@@ -107,14 +105,15 @@
 <section class="card">
   <div class="card-h"><div class="ico">👥</div><h2>Tim Saya</h2><span class="badge b-run" style="margin-left:auto">Khusus Captain</span></div>
   <div class="card-b">
-    <div class="stats c3">
+    <div class="stats">
       <div class="stat hl"><small>Anggota</small><div class="v" id="tAng"></div></div>
       <div class="stat"><small>Pelanggan Aktif Tim</small><div class="v" id="tAkt">0</div></div>
+      <div class="stat"><small>Total Komisi Captain</small><div class="v" id="tKom" style="font-size:22px;margin-top:8px">Rp0</div></div>
       <div class="stat"><small>Menjabat Sejak</small><div class="v" id="tSince" style="font-size:18px;margin-top:10px"></div></div>
     </div>
     <div class="tbl-wrap">
-      <table style="min-width:800px">
-        <thead><tr><th>Anggota</th><th>No. HP</th><th>Kode Referral</th><th>Status</th><th>IRA</th><th>Starlite</th><th>Total Aktif</th></tr></thead>
+      <table style="min-width:900px">
+        <thead><tr><th>Anggota</th><th>No. HP</th><th>Kode Referral</th><th>Status</th><th>IRA</th><th>Starlite</th><th>Total Aktif</th><th>Komisi Captain</th></tr></thead>
         <tbody id="timBody"></tbody>
       </table>
     </div>
