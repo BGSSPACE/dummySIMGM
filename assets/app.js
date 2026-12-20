@@ -96,7 +96,7 @@
   })();
 
   /* bonus Misi Tetangga masuk ke periode saat misi tercapai */
-  var misiT = MISI[2];
+  var misiT = MISI.filter(function (m) { return m.rw; })[0];
   var bonusDate = misiT.list[misiT.list.length - 1].a;
   var bonusB = Math.floor(daysBetween(CONFIG.START, bonusDate) / CONFIG.PERIOD_DAYS);
 
@@ -126,7 +126,7 @@
         });
       } else {
         h = '<tr><th>Misi</th><th>Syarat</th><th>Tgl Tercapai</th><th>Komisi</th></tr>';
-        rows = ['<tr><td>Misi Tetangga (D14)</td><td>4 pelanggan aktif</td><td>' + fmt(bonusDate) + '</td><td><b>' + rp(r.v) + '</b></td></tr>'];
+        rows = ['<tr><td>' + misiT.nm + ' (D14)</td><td>' + misiT.t + ' pelanggan aktif</td><td>' + fmt(bonusDate) + '</td><td><b>' + rp(r.v) + '</b></td></tr>'];
       }
       $('dTitle').textContent = r.j + ' · ' + fmtRange(p.s, p.e);
       $('dSub').textContent = 'Estimasi transfer: ' + fmt(p.tf) + ' · Total ' + rp(r.v);
