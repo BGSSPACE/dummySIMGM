@@ -48,7 +48,7 @@
   }
 
   /* ---------- tim saya ---------- */
-  var sb = { ok: ['b-ok', 'Aktif'], no: ['b-no', 'Tidak aktif'], pend: ['b-pend', 'Menunggu login'] };
+  var sb = { ok: ['b-ok', 'Aktif'], no: ['b-no', 'Tidak aktif'] };
   function renderTim() {
     var tot = 0;
     $('timBody').innerHTML = TIM.map(function (m) {
@@ -147,7 +147,7 @@
       var st = addDays(CONFIG.JOIN, x * 30);
       return '<div class="col"><b>' + (r.i + r.s) + (f === 'Semua' && bulanBintang[x] ? ' <em>★</em>' : '') + '</b>' +
         '<div class="stk"><i style="height:' + Math.round(r.s / max * 140) + 'px;background:' + CS + '"></i><i style="height:' + Math.round(r.i / max * 140) + 'px;background:' + CI + '"></i></div>' +
-        '<span>Bulan ' + (x + 1) + '</span><span class="sub">' + fmtShort(st) + '</span></div>';
+        '<span>' + BULAN[st.getMonth()] + ' ' + String(st.getFullYear()).slice(2) + '</span></div>';
     }).join('');
     $('legend').innerHTML = (f !== 'Starlite' ? '<span style="--c:' + CI + '">IRA</span>' : '') + (f !== 'IRA' ? '<span style="--c:' + CS + '">Starlite</span>' : '');
   }
@@ -192,7 +192,7 @@
     else if (kr === 'ADEL26' || TIM.some(function (m) { return m.kr === kr; })) { showErr('krErr', 'Kode referral ini sudah dipakai.'); ok = false; }
 
     if (!ok) return;
-    TIM.push({ n: 'Belum melengkapi data', i: '?', hp: hp, kr: kr, st: 'pend', ira: 0, stl: 0, per: [0, 0, 0, 0] });
+    TIM.push({ n: 'Belum melengkapi data', i: '?', hp: hp, kr: kr, st: 'no', ira: 0, stl: 0, per: [0, 0, 0, 0] });
     renderTim();
     members++; renderBintang(); closeAll();
   }
