@@ -1,6 +1,7 @@
 (function () {
   var RP = CONFIG.RATE;
-  var members = CONFIG.MEMBERS;
+  var RC = CONFIG.CAPTAIN_RATE;
+  var members = TIM.length;
   var BINTANG = 0;
 
   function $(i) { return document.getElementById(i); }
@@ -52,9 +53,10 @@
     var tot = 0;
     $('timBody').innerHTML = TIM.map(function (m) {
       var n = m.ira + m.stl; tot += n;
-      return '<tr><td><div class="mem"><div class="av">' + m.i + '</div>' + m.n + '</div></td><td>' + m.hp + '</td><td>' + m.kr + '</td><td><span class="badge ' + sb[m.st][0] + '">' + sb[m.st][1] + '</span></td><td>' + m.ira + '</td><td>' + m.stl + '</td><td><b>' + n + '</b></td></tr>';
+      return '<tr><td><div class="mem"><div class="av">' + m.i + '</div>' + m.n + '</div></td><td>' + m.hp + '</td><td>' + m.kr + '</td><td><span class="badge ' + sb[m.st][0] + '">' + sb[m.st][1] + '</span></td><td>' + m.ira + '</td><td>' + m.stl + '</td><td><b>' + n + '</b></td><td><b>' + rp(n * RC) + '</b></td></tr>';
     }).join('');
     $('tAkt').textContent = tot;
+    $('tKom').textContent = rp(tot * RC);
   }
 
   /* ---------- misi bulan pertama ---------- */
@@ -68,6 +70,7 @@
       '<p>' + m.ds + ' · Batas ' + m.bt + '</p>' +
       '<div class="nums"><span>' + done + ' / ' + m.t + ' pelanggan</span><span>' + pc + '%</span></div>' +
       '<div class="bar' + (done >= m.t ? ' ok' : '') + '"><i style="width:' + pc + '%"></i></div>' +
+      (m.rw ? '<div class="rw">Komisi tambahan: <b>' + rp(CONFIG.BONUS_TETANGGA) + '</b></div>' : '') +
       '<span class="go">Lihat pelanggan ›</span></div>';
   }).join('');
   document.querySelectorAll('.mile').forEach(function (el) {
@@ -85,32 +88,51 @@
       var b = Math.floor(daysBetween(CONFIG.START, c.a) / CONFIG.PERIOD_DAYS);
       if (!map[b]) {
         var s = addDays(CONFIG.START, b * CONFIG.PERIOD_DAYS);
-        map[b] = { s: s, e: addDays(s, CONFIG.PERIOD_DAYS - 1), tf: addDays(s, CONFIG.TRANSFER_DAY - 1), list: [] };
+        map[b] = { b: b, s: s, e: addDays(s, CONFIG.PERIOD_DAYS - 1), tf: addDays(s, CONFIG.TRANSFER_DAY - 1), list: [] };
         periods.push(map[b]);
       }
       map[b].list.push(c);
     });
   })();
-  $('komBody').innerHTML = periods.map(function (p, idx) {
-    return '<tr class="click" data-r="' + idx + '"><td><b>' + fmtRange(p.s, p.e) + '</b></td><td>Komisi pelanggan aktif</td><td>' + p.list.length + ' pelanggan</td><td><b>' + rp(p.list.length * RP) + '</b></td><td>' + fmt(p.tf) + '</td></tr>';
+
+  /* bonus Misi Tetangga masuk ke periode saat misi tercapai */
+  var misiT = MISI[2];
+  var bonusDate = misiT.list[misiT.list.length - 1].a;
+  var bonusB = Math.floor(daysBetween(CONFIG.START, bonusDate) / CONFIG.PERIOD_DAYS);
+
+  /* tiap jenis komisi dipisah per baris */
+  var krows = [];
+  periods.forEach(function (p, x) {
+    var capN = TIM.reduce(function (s, m) { return s + (m.per[p.b] || 0); }, 0);
+    krows.push({ x: x, t: 'p', j: 'Komisi pribadi', n: p.list.length + ' pelanggan', v: p.list.length * RP });
+    krows.push({ x: x, t: 'c', j: 'Komisi Captain', n: capN + ' pelanggan anggota', v: capN * RC });
+    if (p.b === bonusB) krows.push({ x: x, t: 'b', j: 'Tambahan · Bonus Misi Tetangga', n: '–', v: CONFIG.BONUS_TETANGGA });
+  });
+  var lastX = -1;
+  $('komBody').innerHTML = krows.map(function (r, idx) {
+    var p = periods[r.x], first = r.x !== lastX; lastX = r.x;
+    return '<tr class="click" data-r="' + idx + '"><td>' + (first ? '<b>' + fmtRange(p.s, p.e) + '</b>' : '') + '</td><td>' + r.j + '</td><td>' + r.n + '</td><td><b>' + rp(r.v) + '</b></td><td>' + fmt(p.tf) + '</td></tr>';
   }).join('');
   document.querySelectorAll('#komBody tr').forEach(function (tr) {
     tr.addEventListener('click', function () {
-      var p = periods[tr.dataset.r];
-      detail('Komisi pelanggan aktif · ' + fmtRange(p.s, p.e), 'Estimasi transfer: ' + fmt(p.tf) + ' · Total ' + rp(p.list.length * RP), true, p.list);
+      var r = krows[tr.dataset.r], p = periods[r.x], h, rows;
+      if (r.t === 'p') {
+        h = '<tr><th>Pelanggan</th><th>ID</th><th>Brand</th><th>Tgl Daftar</th><th>Tgl Aktivasi</th><th>Komisi</th></tr>';
+        rows = p.list.map(function (c) { return '<tr><td>' + c.n + '</td><td>' + c.id + '</td><td>' + c.b + '</td><td>' + fmt(c.d) + '</td><td>' + fmt(c.a) + '</td><td><b>' + rp(RP) + '</b></td></tr>'; });
+      } else if (r.t === 'c') {
+        h = '<tr><th>Anggota</th><th>Pelanggan Aktif</th><th>Periode Aktivasi</th><th>Komisi</th></tr>';
+        rows = TIM.filter(function (m) { return (m.per[p.b] || 0) > 0; }).map(function (m) {
+          return '<tr><td>' + m.n + '</td><td>' + m.per[p.b] + '</td><td>' + fmtRange(p.s, p.e) + '</td><td><b>' + rp(m.per[p.b] * RC) + '</b></td></tr>';
+        });
+      } else {
+        h = '<tr><th>Misi</th><th>Syarat</th><th>Tgl Tercapai</th><th>Komisi</th></tr>';
+        rows = ['<tr><td>Misi Tetangga (D14)</td><td>4 pelanggan aktif</td><td>' + fmt(bonusDate) + '</td><td><b>' + rp(r.v) + '</b></td></tr>'];
+      }
+      $('dTitle').textContent = r.j + ' · ' + fmtRange(p.s, p.e);
+      $('dSub').textContent = 'Estimasi transfer: ' + fmt(p.tf) + ' · Total ' + rp(r.v);
+      $('dHead').innerHTML = h; $('dBody').innerHTML = rows.join('');
+      open_('ovDetail');
     });
-  });
-
-  /* ---------- pelanggan menunggu aktivasi ---------- */
-  $('pend').textContent = '⏳ ' + PENDING.length + ' pelanggan menunggu aktivasi ›';
-  $('pend').addEventListener('click', function () {
-    $('dTitle').textContent = 'Menunggu Aktivasi';
-    $('dSub').textContent = 'Belum dihitung sebagai pelanggan aktif. Komisi diberikan setelah pelanggan aktif.';
-    $('dHead').innerHTML = '<tr><th>Pelanggan</th><th>ID</th><th>Brand</th><th>Tgl Daftar</th><th>Tgl Aktivasi</th><th>Keterangan</th></tr>';
-    $('dBody').innerHTML = PENDING.map(function (c) {
-      return '<tr><td>' + c.n + '</td><td>' + c.id + '</td><td>' + c.b + '</td><td>' + fmt(c.d) + '</td><td>–</td><td><span class="badge b-run">' + c.why + '</span></td></tr>';
-    }).join('');
-    open_('ovDetail');
   });
 
   /* ---------- grafik akuisisi per bulan + bintang ---------- */
@@ -170,7 +192,7 @@
     else if (kr === 'ADEL26' || TIM.some(function (m) { return m.kr === kr; })) { showErr('krErr', 'Kode referral ini sudah dipakai.'); ok = false; }
 
     if (!ok) return;
-    TIM.push({ n: 'Belum melengkapi data', i: '?', hp: hp, kr: kr, st: 'pend', ira: 0, stl: 0 });
+    TIM.push({ n: 'Belum melengkapi data', i: '?', hp: hp, kr: kr, st: 'pend', ira: 0, stl: 0, per: [0, 0, 0, 0] });
     renderTim();
     members++; renderBintang(); closeAll();
   }
