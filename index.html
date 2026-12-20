@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Member - Sahabat IRA</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+<div class="wrap">
+
+<!-- ========== LIST PELANGGAN ========== -->
+<section class="card">
+  <div class="card-h"><div class="ico">▤</div><h2>List Pelanggan</h2></div>
+  <div class="card-b">
+    <div class="box">
+      <div class="row" style="align-items:flex-end">
+        <div style="flex:1;min-width:240px"><span class="lbl">Cari Pelanggan</span><input class="input" placeholder="Nama atau ID Pelanggan"></div>
+        <div style="width:310px;max-width:100%"><span class="lbl">Periode</span><button class="btn-o">⚙ Filter Tanggal</button></div>
+      </div>
+      <div class="row" style="align-items:flex-end;margin-top:16px">
+        <div style="flex:1;min-width:180px"><span class="lbl" style="font-size:12px">Status Coverage</span><div class="sel">Semua Status Coverage</div></div>
+        <div style="flex:1;min-width:180px"><span class="lbl" style="font-size:12px">Status Pelanggan</span><div class="sel">Semua Status Pelanggan</div></div>
+        <div style="flex:1;min-width:180px"><span class="lbl" style="font-size:12px">Status Pembayaran</span><div class="sel">Semua Status Pembayaran</div></div>
+        <button class="btn red">Terapkan</button><button class="btn">Reset</button>
+      </div>
+    </div>
+    <div class="tbl-wrap">
+      <table style="min-width:1050px">
+        <thead><tr><th>Status Coverage</th><th>Status Pelanggan</th><th>Status Pembayaran</th><th>ID Pelanggan</th><th>Pelanggan</th><th>Tgl Daftar</th><th>Tgl Aktivasi</th><th>Metode</th><th>Direkrut Oleh</th><th>Cabang / Unit</th></tr></thead>
+        <tbody><tr><td colspan="10" class="empty">Data pelanggan tidak ditemukan.</td></tr></tbody>
+      </table>
+    </div>
+    <div class="foot">Menampilkan <b>0-0</b> dari <b>0</b> data</div>
+  </div>
+</section>
+
+<!-- ========== PROGRAM & PERFORMA ========== -->
+<section class="card">
+  <div class="card-h"><div class="ico">★</div><h2>Program & Performa Saya</h2></div>
+  <div class="card-b">
+
+    <!-- Ringkasan: isinya ganti sesuai tab Bulan Pertama / Bulan Berikutnya -->
+    <div class="stats" id="summary"></div>
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:10px"><span class="hint" style="margin:0">Komisi diberikan jika status pelanggan sudah aktif.</span><button class="pend" id="pend"></button></div>
+
+    <div style="margin-top:24px">
+      <div class="tabs">
+        <button class="tab on" data-p="p1">Bulan Pertama</button>
+        <button class="tab" data-p="p2">Bulan Berikutnya</button>
+      </div>
+
+      <div class="panel on" id="p1">
+        <div class="sec-t">Misi Bulan Pertama</div>
+        <div class="miles" id="miles"></div>
+      </div>
+
+      <div class="panel" id="p2">
+        <div class="box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap">
+            <b style="font-size:15px">Akuisisi Pelanggan per Bulan</b>
+            <div class="pills" id="pills"><button class="pill on" data-f="Semua">Semua</button><button class="pill" data-f="IRA">IRA</button><button class="pill" data-f="Starlite">Starlite</button></div>
+          </div>
+          <div class="bars" id="bars"></div>
+          <div class="legend" id="legend"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bintang: selalu tampil di bulan pertama maupun bulan berikutnya -->
+    <div style="margin-top:24px">
+      <div class="sec-t">Bintang Saya</div>
+      <div class="star-box">
+        <div><b>Sudah dapat 3 bintang?</b><p style="margin-top:2px">1 bintang = minimal 12 pelanggan aktif dalam sebulan. Lebih dari 12 tetap 1 bintang, komisi tetap dihitung semua.</p><div class="stars" id="stars"></div><p id="starTxt"></p></div>
+        <div class="side"><button class="btn red" id="btnDaftar">+ Daftarkan Member</button><p id="memTxt"></p><div class="bar"><i id="memBar" style="width:0"></i></div></div>
+      </div>
+    </div>
+
+    <!-- Komisi -->
+    <div style="margin-top:24px">
+      <div class="sec-t">Jadwal & Detail Pencairan</div>
+      <p class="hint" style="margin-top:4px">Komisi Rp50.000 per pelanggan aktif. Periode pencairan per 3 hari mengikuti tanggal aktivasi pelanggan, transfer diestimasi di hari ke-4. Klik baris untuk lihat pelanggannya.</p>
+      <div class="tbl-wrap">
+        <table style="min-width:780px">
+          <thead><tr><th>Periode Aktivasi</th><th>Jenis Komisi</th><th>Pelanggan Aktif</th><th>Besaran Komisi</th><th>Estimasi Tgl Transfer</th></tr></thead>
+          <tbody id="komBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Info member -->
+    <div style="margin-top:24px">
+      <div class="sec-t">Info Member</div>
+      <div class="stats c5">
+        <div class="stat"><small>Nama / Kode Referral</small><div class="t">Adel · ADEL26</div></div>
+        <div class="stat"><small>Tanggal Bergabung</small><div class="t" id="iJoin"></div></div>
+        <div class="stat"><small>Batch</small><div class="t">Batch 3</div></div>
+        <div class="stat"><small>Captain</small><div class="t">Adel</div></div>
+        <div class="stat"><small>Status</small><div style="margin-top:6px"><span class="badge b-ok">Aktif</span></div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ========== TIM SAYA ========== -->
+<section class="card">
+  <div class="card-h"><div class="ico">👥</div><h2>Tim Saya</h2><span class="badge b-run" style="margin-left:auto">Khusus Captain</span></div>
+  <div class="card-b">
+    <div class="stats c3">
+      <div class="stat hl"><small>Anggota</small><div class="v" id="tAng"></div></div>
+      <div class="stat"><small>Pelanggan Aktif Tim</small><div class="v" id="tAkt">0</div></div>
+      <div class="stat"><small>Menjabat Sejak</small><div class="v" id="tSince" style="font-size:18px;margin-top:10px"></div></div>
+    </div>
+    <div class="tbl-wrap">
+      <table style="min-width:800px">
+        <thead><tr><th>Anggota</th><th>No. HP</th><th>Kode Referral</th><th>Status</th><th>IRA</th><th>Starlite</th><th>Total Aktif</th></tr></thead>
+        <tbody id="timBody"></tbody>
+      </table>
+    </div>
+  </div>
+</section>
+</div>
+
+<!-- Popup detail -->
+<div class="ov" id="ovDetail"><div class="modal">
+  <h3 id="dTitle"></h3><div class="sub" id="dSub"></div>
+  <div class="tbl-wrap"><table style="min-width:560px"><thead id="dHead"></thead><tbody id="dBody"></tbody></table></div>
+  <div class="acts"><button class="btn" data-close>Tutup</button></div>
+</div></div>
+
+<!-- Popup daftar member (captain isi No HP + Kode Referral) -->
+<div class="ov" id="ovDaftar"><div class="modal" style="max-width:420px">
+  <h3>Daftarkan Member</h3>
+  <div class="sub">Masukkan nomor HP dan kode referral calon member. Setelah login dan melengkapi data, ia resmi menjadi Sahabat IRA.</div>
+  <span class="lbl" style="margin-top:16px">Nomor HP</span>
+  <input class="input" id="hp" type="tel" inputmode="numeric" placeholder="08xxxxxxxxxx" autocomplete="off">
+  <div class="hint err" id="hpErr"></div>
+  <span class="lbl" style="margin-top:14px">Kode Referral</span>
+  <input class="input" id="kr" placeholder="Contoh: ANDI26" maxlength="12" autocomplete="off" style="text-transform:uppercase">
+  <div class="hint err" id="krErr"></div>
+  <div class="acts"><button class="btn" data-close>Batal</button><button class="btn red" id="hpOk">Daftarkan</button></div>
+</div></div>
+
+<script src="assets/data.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
