@@ -79,8 +79,7 @@ var TIM = [
 
 /* Misi bulan pertama */
 var MISI = [
-  { k: 'D5',    nm: 'Penjualan Pertama dalam 5 Hari', ds: '2 pelanggan aktif.', t: 2, bt: 'hari ke-5' },
-  { k: 'D6–D7', nm: 'Milestone',                      ds: '2 pelanggan aktif.', t: 2, bt: 'hari ke-7' },
-  { k: 'D8–D14', nm: 'Misi Tetangga',                 ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-14', rw: 'bonus' },
-  { k: 'D15–D30', nm: 'Misi Bintang',                 ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-30' }
+  { k: 'D5',      nm: 'Penjualan Pertama dalam 5 Hari', ds: '2 pelanggan aktif.', t: 2, bt: 'hari ke-5' },
+  { k: 'D6–D14',  nm: 'Misi Tetangga',                  ds: '6 pelanggan aktif.', t: 6, bt: 'hari ke-14', rw: 'bonus' },
+  { k: 'D15–D30', nm: 'Misi Bintang',                   ds: '4 pelanggan aktif.', t: 4, bt: 'hari ke-30' }
 ];
