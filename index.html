@@ -10,6 +10,91 @@
 <body>
 <div class="wrap">
 
+<!-- ========== HEADER & PROFIL (bagian paling atas) ========== -->
+<header class="topbar">
+  <div class="brand"><span class="logo">⏻</span><b>Internet Rakyat</b></div>
+  <button class="btn out sm">⇥ Logout</button>
+</header>
+
+<section>
+  <div class="eyebrow"><i></i>MONITORING AREA</div>
+  <h1>Selamat Datang, Afdelia Novianti</h1>
+  <p class="lead">Kelola informasi pribadi dan pantau performa referral, serta komisi Anda hari ini.</p>
+</section>
+
+<section>
+  <div class="alert blue"><b>▲ Jaringan belum tersedia di lokasi kamu</b><p>Saat ini, alamat yang kamu daftarkan belum berada dalam jangkauan layanan Internet Rakyat maupun Starlite.</p></div>
+  <button class="btn red sm" style="margin-top:12px">Cek Coverage</button>
+</section>
+
+<!-- Total pelanggan dipecah: Sahabat IRA dan SIP -->
+<section class="tcard">
+  <div class="tgrp">
+    <div class="tico">👥</div>
+    <div>
+      <div class="tg-t">Sahabat IRA <span id="tSahPer"></span></div>
+      <div class="tg-n">
+        <div><small>Total Pelanggan Register Sahabat IRA</small><div class="v" id="tSahReg">0</div></div>
+        <div><small>Total Pelanggan Aktif Sahabat IRA</small><div class="v" id="tSahAkt">0</div></div>
+      </div>
+    </div>
+  </div>
+  <div class="tgrp">
+    <div class="tico">👥</div>
+    <div>
+      <div class="tg-t">SIP <span id="tSipPer"></span></div>
+      <div class="tg-n">
+        <div><small>Total Pelanggan Register SIP</small><div class="v" id="tSipReg">0</div></div>
+        <div><small>Total Pelanggan Aktif SIP</small><div class="v" id="tSipAkt">0</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="alert amber"><b>ⓘ Data ini digunakan untuk pencairan komisi</b><p>Pastikan nama dan nomor rekening sesuai dengan identitas resmi Anda agar proses pencairan komisi tidak tertunda.</p></div>
+
+<div class="grid2">
+  <section class="card">
+    <div class="card-h"><div class="ico">💼</div><h2>Sahabat IRA KIT</h2></div>
+    <div class="card-b">
+      <span class="lbl">Kode QR Referral Anda</span>
+      <div class="qrbox">
+        <div class="qr-l"><div class="logo-l"><span class="logo">⏻</span><b>internet<br>rakyat</b></div><h3>Yuk, Jadi Pelanggan<br><em>Internet Rakyat!</em></h3><small>Scan QR ini untuk melakukan pendaftaran dengan mudah.</small></div>
+        <div class="qr-r" id="qr"></div>
+      </div>
+      <div class="btns"><button class="btn red w">⬇ Download QR</button><button class="btn out w">Share</button></div>
+      <span class="lbl" style="margin-top:18px">Link Referral Anda</span>
+      <div class="link" id="refLink">https://sahabat.internetrakyat.id/go/Sira_adel</div>
+      <div class="btns"><button class="btn red w" id="copyLink">Copy Link</button><button class="btn out w">Share</button></div>
+      <span class="lbl" style="margin-top:18px">Materi Promosi</span>
+      <div class="flyer"><span class="fi">⬇</span><u>Download Flyer</u></div>
+      <span class="lbl" style="margin-top:18px">WhatsApp Channel Sahabat IRA</span>
+      <p class="hint" style="margin:0 0 10px">Ikuti WhatsApp Channel Sahabat IRA untuk mendapatkan informasi dan pembaruan terbaru.</p>
+      <button class="btn red w">Gabung WhatsApp Channel</button>
+      <span class="lbl" style="margin-top:18px">Tutorial Aktivasi Mandiri</span>
+      <div class="vid"><div class="vid-l"><span class="logo big">⏻</span><b>internet rakyat</b></div><div class="vid-r">Cara Aktivasi<br>Mandiri CPE<br>Internet Rakyat</div><span class="play">▶</span></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-h"><div class="ico">●</div><h2>Profile Singkat</h2></div>
+    <div class="card-b kvs">
+      <div class="kv"><small>Tipe Sahabat IRA</small><span class="badge" style="background:var(--red-soft);color:var(--red);width:fit-content">Sahabat IRA</span></div>
+      <div class="kv"><small>Username</small><span>sira_rmrgkj7q</span></div>
+      <div class="kv"><small>Nama Lengkap</small><span>Afdelia Novianti</span></div>
+      <div class="kv"><small>Nomor Telepon</small><span>6281374303877</span></div>
+      <div class="kv"><small>Alamat Email (Opsional)</small><span>afdelianovianti@gmail.com</span></div>
+      <div class="kv"><small>Nama Pemilik Rekening</small><span>Afdelia Novianti</span></div>
+      <div class="kv"><small>Rekening Pencairan</small><div class="bank"><span class="bi">🏛</span><div><b>Bank Central Asia (BCA)</b><div class="hint" style="margin:0">** **** 6666</div></div></div></div>
+      <div class="kv"><small>Kelengkapan Dokumen</small>
+        <div class="doc"><span>Foto KTP</span><span class="ok">● Sudah diisi</span></div>
+        <div class="doc"><span>Foto NPWP (Opsional)</span><span class="no">● Belum diisi</span></div>
+      </div>
+      <button class="btn red w" style="margin-top:6px">✎ Update Profil</button>
+    </div>
+  </section>
+</div>
+
 <!-- ========== LIST PELANGGAN ========== -->
 <section class="card">
   <div class="card-h"><div class="ico">▤</div><h2>List Pelanggan</h2></div>
@@ -41,17 +126,17 @@
   <div class="card-h"><div class="ico">★</div><h2>Program & Performa Saya</h2></div>
   <div class="card-b">
 
-    <!-- Ringkasan: isinya ganti sesuai tab Bulan Pertama / Bulan Berikutnya -->
+    <!-- Ringkasan: isinya ganti sesuai tab Misi Awal SIP / Monthly SIP -->
     <div class="stats" id="summary"></div>
 
     <div style="margin-top:24px">
       <div class="tabs">
-        <button class="tab on" data-p="p1">Bulan Pertama</button>
-        <button class="tab" data-p="p2">Bulan Berikutnya</button>
+        <button class="tab on" data-p="p1">Misi Awal SIP</button>
+        <button class="tab" data-p="p2">Monthly SIP</button>
       </div>
 
       <div class="panel on" id="p1">
-        <div class="sec-t">Misi Bulan Pertama</div>
+        <div class="sec-t">Misi Awal SIP</div>
         <div class="miles" id="miles"></div>
       </div>
 
@@ -78,10 +163,10 @@
 
     <!-- Komisi -->
     <div style="margin-top:24px">
-      <div class="sec-t">Jadwal & Detail Pencairan</div>
+      <div class="sec-t">Estimasi TF Setiap Kamis dan Senin</div>
       <div class="tbl-wrap">
         <table style="min-width:780px">
-          <thead><tr><th>Periode Aktivasi</th><th>Jenis Komisi</th><th>Pelanggan Aktif</th><th>Besaran Komisi</th><th>Estimasi Tgl Transfer</th></tr></thead>
+          <thead><tr><th>Periode Aktivasi</th><th>Jenis Komisi</th><th>Pelanggan Aktif</th><th>Besaran Komisi</th><th>Estimasi TF</th></tr></thead>
           <tbody id="komBody"></tbody>
         </table>
       </div>
