@@ -14,6 +14,45 @@
   $('iJoin').textContent = fmt(CONFIG.JOIN);
   $('tSince').textContent = fmt(CONFIG.CAPTAIN_SINCE);
 
+  /* ---------- total pelanggan: Sahabat IRA vs SIP (dipisah per tgl registrasi) ---------- */
+  var sahC = CUSTOMERS.filter(function (c) { return c.d < CONFIG.SIP_START; }).length;
+  var sipC = CUSTOMERS.length - sahC;
+  var extraReg = MONTHS[0].reg - CUSTOMERS.length;   // registrasi bulan 1 yang belum aktif (masuk Sahabat IRA)
+  var restAkt = 0, restReg = 0;
+  MONTHS.slice(1).forEach(function (m) { restAkt += m.ira + m.stl; restReg += m.reg; });
+  $('tSahPer').textContent = 's/d ' + fmt(addDays(CONFIG.SIP_START, -1));
+  $('tSipPer').textContent = 'mulai ' + fmt(CONFIG.SIP_START);
+  $('tSahAkt').textContent = sahC;
+  $('tSahReg').textContent = sahC + extraReg;
+  $('tSipAkt').textContent = sipC + restAkt;
+  $('tSipReg').textContent = sipC + restReg;
+
+  /* ---------- QR (placeholder) & copy link ---------- */
+  (function () {
+    var N = 25, c = 4, svg = '<svg viewBox="0 0 ' + N * c + ' ' + N * c + '" xmlns="http://www.w3.org/2000/svg" shape-rendering="crispEdges">';
+    function fin(r, q) {
+      var corners = [[0, 0], [0, N - 7], [N - 7, 0]];
+      for (var k = 0; k < 3; k++) {
+        var i = r - corners[k][0], j = q - corners[k][1];
+        if (i >= -1 && i <= 7 && j >= -1 && j <= 7) {
+          if (i < 0 || j < 0 || i > 6 || j > 6) return 0;
+          return (i === 0 || i === 6 || j === 0 || j === 6 || (i >= 2 && i <= 4 && j >= 2 && j <= 4)) ? 1 : 0;
+        }
+      }
+      return -1;
+    }
+    for (var r = 0; r < N; r++) for (var q = 0; q < N; q++) {
+      var f = fin(r, q), on = f === -1 ? ((r * 131 + q * 71 + r * q) % 7 < 3) : f === 1;
+      if (on) svg += '<rect x="' + q * c + '" y="' + r * c + '" width="' + c + '" height="' + c + '"/>';
+    }
+    $('qr').innerHTML = svg + '</svg>';
+  })();
+  $('copyLink').addEventListener('click', function () {
+    var b = this;
+    try { navigator.clipboard.writeText($('refLink').textContent); } catch (e) {}
+    b.textContent = 'Tersalin ✓'; setTimeout(function () { b.textContent = 'Copy Link'; }, 1500);
+  });
+
   /* ---------- ringkasan (ganti sesuai tab) ---------- */
   var totalAktif = MONTHS.reduce(function (s, m) { return s + m.ira + m.stl; }, 0);
   var totalReg = MONTHS.reduce(function (s, m) { return s + m.reg; }, 0);
@@ -80,25 +119,23 @@
     });
   });
 
-  /* ---------- komisi: periode per 3 hari, transfer di hari ke-4 ---------- */
+  /* ---------- estimasi TF: Kamis (aktivasi Jum–Sel) & Senin (aktivasi Rab–Kam) ---------- */
   var periods = [];
   (function () {
     var map = {};
     CUSTOMERS.forEach(function (c) {
-      var b = Math.floor(daysBetween(CONFIG.START, c.a) / CONFIG.PERIOD_DAYS);
-      if (!map[b]) {
-        var s = addDays(CONFIG.START, b * CONFIG.PERIOD_DAYS);
-        map[b] = { b: b, s: s, e: addDays(s, CONFIG.PERIOD_DAYS - 1), tf: addDays(s, CONFIG.TRANSFER_DAY - 1), list: [] };
-        periods.push(map[b]);
-      }
-      map[b].list.push(c);
+      var t = tfInfo(c.a), k = t.pay.getTime();
+      if (!map[k]) { map[k] = { s: t.s, e: t.e, tf: t.pay, list: [] }; periods.push(map[k]); }
+      map[k].list.push(c);
     });
+    periods.sort(function (x, y) { return x.tf - y.tf; });
+    periods.forEach(function (p, i) { p.b = i; });
   })();
 
-  /* bonus Misi Tetangga masuk ke periode saat misi tercapai */
+  /* bonus Misi Tetangga masuk ke jadwal TF saat misi tercapai */
   var misiT = MISI.filter(function (m) { return m.rw; })[0];
   var bonusDate = misiT.list[misiT.list.length - 1].a;
-  var bonusB = Math.floor(daysBetween(CONFIG.START, bonusDate) / CONFIG.PERIOD_DAYS);
+  var bonusB = periods.filter(function (p) { return p.tf.getTime() === tfInfo(bonusDate).pay.getTime(); })[0].b;
 
   /* tiap jenis komisi dipisah per baris */
   var krows = [];
@@ -111,7 +148,7 @@
   var lastX = -1;
   $('komBody').innerHTML = krows.map(function (r, idx) {
     var p = periods[r.x], first = r.x !== lastX; lastX = r.x;
-    return '<tr class="click" data-r="' + idx + '"><td>' + (first ? '<b>' + fmtRange(p.s, p.e) + '</b>' : '') + '</td><td>' + r.j + '</td><td>' + r.n + '</td><td><b>' + rp(r.v) + '</b></td><td>' + fmt(p.tf) + '</td></tr>';
+    return '<tr class="click" data-r="' + idx + '"><td>' + (first ? '<b>' + fmtRange(p.s, p.e) + '</b>' : '') + '</td><td>' + r.j + '</td><td>' + r.n + '</td><td><b>' + rp(r.v) + '</b></td><td>' + fmtHari(p.tf) + '</td></tr>';
   }).join('');
   document.querySelectorAll('#komBody tr').forEach(function (tr) {
     tr.addEventListener('click', function () {
@@ -129,7 +166,7 @@
         rows = ['<tr><td>' + misiT.nm + ' (D14)</td><td>' + misiT.t + ' pelanggan aktif</td><td>' + fmt(bonusDate) + '</td><td><b>' + rp(r.v) + '</b></td></tr>'];
       }
       $('dTitle').textContent = r.j + ' · ' + fmtRange(p.s, p.e);
-      $('dSub').textContent = 'Estimasi transfer: ' + fmt(p.tf) + ' · Total ' + rp(r.v);
+      $('dSub').textContent = 'Estimasi transfer: ' + fmtHari(p.tf) + ' · Total ' + rp(r.v);
       $('dHead').innerHTML = h; $('dBody').innerHTML = rows.join('');
       open_('ovDetail');
     });
